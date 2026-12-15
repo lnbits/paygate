@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "tables": {
+    "gates": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "wallet",
+          "type": "string"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "price",
+          "type": "integer"
+        },
+        {
+          "name": "currency",
+          "type": "string"
+        },
+        {
+          "name": "provider",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "remember",
+          "type": "boolean"
+        },
+        {
+          "name": "file",
+          "type": "boolean"
+        },
+        {
+          "name": "url",
+          "type": "string"
+        },
+        {
+          "name": "headers",
+          "type": "string"
+        },
+        {
+          "name": "created",
+          "type": "integer"
+        },
+        {
+          "name": "revision",
+          "type": "string"
+        }
+      ]
+    },
+    "orders": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "gate",
+          "type": "string"
+        },
+        {
+          "name": "wallet",
+          "type": "string"
+        },
+        {
+          "name": "provider",
+          "type": "string"
+        },
+        {
+          "name": "price",
+          "type": "integer"
+        },
+        {
+          "name": "currency",
+          "type": "string"
+        },
+        {
+          "name": "revision",
+          "type": "string"
+        },
+        {
+          "name": "hash",
+          "type": "string"
+        },
+        {
+          "name": "msat",
+          "type": "integer"
+        },
+        {
+          "name": "paid",
+          "type": "boolean"
+        },
+        {
+          "name": "proof",
+          "type": "string"
+        },
+        {
+          "name": "created",
+          "type": "integer"
+        }
+      ]
+    },
+    "claims": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "order_id",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

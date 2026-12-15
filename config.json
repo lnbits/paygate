@@ -1,0 +1,277 @@
+{
+  "id": "paygate",
+  "name": "Paygate",
+  "short_description": "Unlock paid links and validate remembered Lightning or fiat receipts.",
+  "tile": "/ext-assets/paygate/assets/icon.png",
+  "version": "0.1.0",
+  "min_lnbits_version": "1.7.1",
+  "warning": "Requires LNbits dev e3a66e8035a8708cae1614312dadfe57cd26d21e. Released 1.7.1 lacks atomic extension storage.",
+  "extension_type": "wasm",
+  "contributors": [
+    {
+      "name": "eillarra",
+      "uri": "https://github.com/eillarra",
+      "role": "Contributor"
+    }
+  ],
+  "license": "MIT",
+  "wasm": {
+    "module": "wasm/paygate.wasm",
+    "wit": "wasm/paygate.wit",
+    "world": "paygate",
+    "exports": [
+      {
+        "name": "options",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "paywalls",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "create-gate",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "edit-gate",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "delete-gate",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "display",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "buy",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "fixed",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "check",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "file-chunk",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "record-payment",
+        "visibility": "event",
+        "sync": true
+      }
+    ]
+  },
+  "ui_routes": [
+    {
+      "path": "/paygate",
+      "auth": "user",
+      "entrypoint": "ui/index.html"
+    },
+    {
+      "path": "/paygate/{gate_id}",
+      "auth": "public",
+      "entrypoint": "ui/index.html",
+      "path_params": {
+        "gate_id": "gate_id"
+      }
+    }
+  ],
+  "api_routes": [
+    {
+      "method": "GET",
+      "path": "/options",
+      "export": "options",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "GET",
+      "path": "/paywalls",
+      "export": "paywalls",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "POST",
+      "path": "/paywalls",
+      "export": "create-gate",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "PATCH",
+      "path": "/paywalls/{gate_id}",
+      "export": "edit-gate",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "gate_id": "gate_id"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/paywalls/{gate_id}",
+      "export": "edit-gate",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "gate_id": "gate_id"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/paywalls/{gate_id}",
+      "export": "delete-gate",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "gate_id": "gate_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/public/{gate_id}",
+      "export": "display",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "gate_id": "gate_id"
+      },
+      "ownerContext": {
+        "table": "gates",
+        "idParam": "gate_id"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/paywalls/invoice/{gate_id}",
+      "export": "buy",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "gate_id": "gate_id"
+      },
+      "ownerContext": {
+        "table": "gates",
+        "idParam": "gate_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/paywalls/invoice/{gate_id}",
+      "export": "fixed",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "gate_id": "gate_id"
+      },
+      "ownerContext": {
+        "table": "gates",
+        "idParam": "gate_id"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/paywalls/check_invoice/{gate_id}",
+      "export": "check",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "gate_id": "gate_id"
+      },
+      "ownerContext": {
+        "table": "gates",
+        "idParam": "gate_id"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/download/{gate_id}",
+      "export": "file-chunk",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "gate_id": "gate_id"
+      },
+      "ownerContext": {
+        "table": "gates",
+        "idParam": "gate_id"
+      }
+    }
+  ],
+  "permissions": [
+    {
+      "id": "ext.storage.read",
+      "description": "Read purchases and private paywall settings."
+    },
+    {
+      "id": "ext.storage.write",
+      "description": "Store issued invoices and receipts."
+    },
+    {
+      "id": "ext.storage.transaction",
+      "description": "Atomically bind an incoming invoice to one resource."
+    },
+    {
+      "id": "wallet.list",
+      "description": "Choose an owned receiving wallet."
+    },
+    {
+      "id": "utils.basic",
+      "description": "List currencies, convert prices and check BOLT11 amounts and payment hashes."
+    },
+    {
+      "id": "wallet.create_invoice_public",
+      "description": "Bill the saved receiving wallet for one checkout.",
+      "policies": [
+        {
+          "table": "orders",
+          "wallet_field": "wallet"
+        }
+      ]
+    },
+    {
+      "id": "wallet.create_fiat_invoice_public",
+      "description": "Bill via a saved and enabled fiat provider.",
+      "policies": [
+        {
+          "table": "orders",
+          "wallet_field": "wallet",
+          "provider_field": "provider"
+        }
+      ]
+    },
+    {
+      "id": "wallet.invoice_status",
+      "description": "Check incoming payment on the original checkout."
+    },
+    {
+      "id": "ui.storage.local",
+      "description": "Remember opted-in receipts in the browser."
+    },
+    {
+      "id": "http.request",
+      "description": "Read paid files only from origins approved by the administrator.",
+      "policies": []
+    }
+  ],
+  "events": {
+    "onInvoicePaid": "record-payment"
+  }
+}
