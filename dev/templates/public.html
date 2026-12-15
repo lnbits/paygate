@@ -25,9 +25,9 @@
               <q-btn
                 unelevated
                 color="primary"
-                :disable="userAmount < paywallAmount || !!paymentReq || loading"
+                :disable="userAmount <= 0 || userAmount < paywallAmount || !!paymentReq || loading"
                 @click="createInvoice()"
-                :label=" paywallFiat ? 'Pay in sats' : 'Pay' "
+                :label="paywallFiat ? 'Pay in sats' : 'Pay'"
               ></q-btn>
               <q-btn
                 v-if="paywallFiat"
@@ -35,7 +35,7 @@
                 outline
                 class="q-ml-sm"
                 color="primary"
-                :disable="userAmount < paywallAmount || !!paymentReq || loading"
+                :disable="userAmount <= 0 || userAmount < paywallAmount || !!paymentReq || loading"
                 @click="createInvoice(true)"
                 >Pay in fiat</q-btn
               >

@@ -113,6 +113,20 @@ const usd = await create({
   fiat_provider: 'stripe'
 })
 await check(usd.id, priced.receipt, 400)
+await call(
+  '/paywalls/invoice/' + usd.id + '?amount=1249',
+  'GET',
+  undefined,
+  null,
+  400
+)
+const quote = await call(
+  '/paywalls/invoice/' + usd.id + '?amount=1250',
+  'GET',
+  undefined,
+  null
+)
+assert.equal((await check(usd.id, quote.receipt)).paid, false)
 const sats = await buy(usd.id, 1.3)
 const payment = await pay(sats.payment_request)
 assert.ok((await check(usd.id, sats.receipt)).paid)

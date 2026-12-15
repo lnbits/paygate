@@ -609,9 +609,9 @@ return function render(_ctx, _cache) {
                           _createVNode(_component_q_btn, {
                             unelevated: "",
                             color: "primary",
-                            disable: _ctx.userAmount < _ctx.paywallAmount || !!_ctx.paymentReq || _ctx.loading,
+                            disable: _ctx.userAmount <= 0 || _ctx.userAmount < _ctx.paywallAmount || !!_ctx.paymentReq || _ctx.loading,
                             onClick: $event => (_ctx.createInvoice()),
-                            label:  _ctx.paywallFiat ? 'Pay in sats' : 'Pay' 
+                            label: _ctx.paywallFiat ? 'Pay in sats' : 'Pay'
                           }, null, 8 /* PROPS */, ["disable", "onClick", "label"]),
                           (_ctx.paywallFiat)
                             ? (_openBlock(), _createBlock(_component_q_btn, {
@@ -620,7 +620,7 @@ return function render(_ctx, _cache) {
                                 outline: "",
                                 class: "q-ml-sm",
                                 color: "primary",
-                                disable: _ctx.userAmount < _ctx.paywallAmount || !!_ctx.paymentReq || _ctx.loading,
+                                disable: _ctx.userAmount <= 0 || _ctx.userAmount < _ctx.paywallAmount || !!_ctx.paymentReq || _ctx.loading,
                                 onClick: $event => (_ctx.createInvoice(true))
                               }, {
                                 default: _withCtx(() => [...(_cache[1] || (_cache[1] = [
