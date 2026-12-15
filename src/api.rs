@@ -12,7 +12,16 @@ pub fn options(_: Value) -> Result {
     )
 }
 pub fn paywalls(v: Value) -> Result {
-    let rows: Vec<Gate> = page("gates", json!({}), "created", 100, 0, None)?;
+    let mut rows: Vec<Gate> = vec![];
+    loop {
+        let next: Vec<Gate> = page("gates", json!({}), "created", 100, rows.len() as u32, None)?;
+        let done = next.len() < 100;
+        rows.extend(next);
+        if done {
+            break;
+        }
+    }
+    rows.reverse();
     Ok(json!(
         rows.iter()
             .filter(|g| v["wallet"].as_str().is_none_or(|w| w == g.wallet))
@@ -101,7 +110,7 @@ fn save(v: Value, old: Option<Gate>) -> Result {
     } else if !v["headers"].is_null() {
         files::headers(&v["headers"])?
     } else if before.file && before.url == url {
-        before.headers
+        before.headers.clone()
     } else {
         "{}".into()
     };
@@ -132,6 +141,7 @@ fn save(v: Value, old: Option<Gate>) -> Result {
         || g.url != before.url
         || g.wallet != before.wallet
         || g.file != before.file
+        || g.headers != before.headers
     {
         g.revision = id("version");
     }
@@ -183,7 +193,7 @@ fn issue(g: &Gate, currency: &str, price: u64, min: u64, fiat: bool) -> Result {
         invoice(&o.id, amount, currency, &g.title)?
     };
     transaction(|tx| {
-        if hash.len() != 64 || get_in::<Value>("claims", &hash, Some(tx)).is_ok() {
+        if hash.len() != 64 || exists("claims", &hash, tx) {
             return Err("Invalid invoice binding.");
         }
         o.hash = hash;

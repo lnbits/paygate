@@ -30,6 +30,16 @@ pub fn get_in<T: DeserializeOwned>(table: &str, id: &str, tx_id: Option<&str>) -
         .map_err(|_| "Invalid stored row.")
 }
 
+pub fn exists(table: &str, id: &str, tx: &str) -> bool {
+    wit::storage_get(&wit::StorageGetRequest {
+        tx_id: Some(tx.to_owned()),
+        table: table.into(),
+        id: id.into(),
+    })
+    .data_json
+    .is_some()
+}
+
 pub fn set(table: &str, row: &impl Serialize) -> Result<()> {
     set_in(table, row, None)
 }

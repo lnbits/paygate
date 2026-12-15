@@ -74,7 +74,7 @@ pub fn chunk(g: &Gate, v: &Value) -> Result {
     let bytes = decoded_size(&response.body)?;
     let total = match response.status_code {
         206 => range(&response.headers, start, bytes)?,
-        200 if start == 0 => bytes,
+        200 if start == 0 && bytes <= CHUNK => bytes,
         _ => return Err("Protected file unavailable."),
     };
     Ok(json!({"offset":start,"bytes":bytes,"total":total,"content":response.body}))
@@ -87,7 +87,8 @@ pub fn range(headers: &[(String, String)], start: u64, size: u64) -> Result<u64>
         .and_then(|v| v.split_once('/'))
         .ok_or("Missing byte range.")?;
     let total = total.parse::<u64>().map_err(|_| "Invalid length.")?;
-    if size == 0
+    if total > u32::MAX as u64 + 1
+        || size == 0
         || size > CHUNK
         || start.checked_add(size).is_none_or(|n| n > total)
         || span != format!("{start}-{}", start + size - 1)

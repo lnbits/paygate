@@ -1,0 +1,34 @@
+body {
+  background: transparent !important;
+}
+#paygate {
+  padding: 24px;
+}
+.lnbits__dialog-card {
+  overflow-wrap: anywhere;
+}
+canvas {
+  max-width: 100%;
+  height: auto !important;
+}
+.body--light #paygate .q-card {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+}
+@media (max-width: 599px) {
+  #paygate {
+    padding: 24px 16px;
+  }
+}
+
+/* Account for the 230px desktop drawer outside the sandbox. */
+@media (min-width: 1210px) and (max-width: 1439px) {
+  .owner > .col-lg-7 {
+    width: 58.3333%;
+  }
+  .owner > .col-lg-5 {
+    width: 41.6667%;
+  }
+}
+.break {
+  word-break: break-all;
+}
