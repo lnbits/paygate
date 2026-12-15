@@ -2,7 +2,12 @@
 
 A Rust WASM migration of **[LNbits Paywall](https://github.com/lnbits/paywall/tree/e7fa9435f7fc35d1e40253f029586f6e8f461ab1)**. The Vue screens and icon are adapted from the MIT-licensed original.
 
-**Development only.** Use LNbits [dev e3a66e8035a8708cae1614312dadfe57cd26d21e](https://github.com/lnbits/lnbits/tree/e3a66e8035a8708cae1614312dadfe57cd26d21e). The 1.7.1 release cannot link the compiled guest. It lacks storage transactions, incoming invoice status and public fiat checkout. The manifest's numeric version is insufficient to identify a compatible host. Browser attachments remain [blocked](#protected-files). There is no published release or registry entry.
+**Unreleased development build.** Use LNbits [dev e3a66e8035a8708cae1614312dadfe57cd26d21e](https://github.com/lnbits/lnbits/tree/e3a66e8035a8708cae1614312dadfe57cd26d21e). The 1.7.1 release cannot link the compiled guest. It lacks storage transactions, incoming invoice status and public fiat checkout. The manifest's numeric version is insufficient to identify a compatible host. There is no published release or registry entry.
+
+## Missing features
+
+- **Protected file downloads in the browser.** The host cannot stream an attachment to the buyer. For a paid file, the [download client](dev/download.mjs) sends a receipt with each POST and assembles the file from 64 KiB chunks. See [Protected files](#protected-files) for setup and limits. URL paywalls still open in a new tab after the buyer confirms.
+- **Legacy download clients.** The host blocks `HEAD` requests and the `paid_sats` response header. A payment hash alone cannot unlock content. Clients must retain the private receipt and submit it in the request body.
 
 ![New paywall on a desktop](docs/paywall.png)
 <img alt="Mobile customer payment page" src="docs/customer.png" width="285">
@@ -58,4 +63,4 @@ make test-integration PYTHON="$LNBITS_CORE_PATH/.venv/bin/python"
 
 The last target runs the compiled ZIP on disposable databases with FakeWallet, simulated fiat and HTTPS providers, two accounts and paired Playwright screens in both themes at 1440 and 390 pixels. See [the checklist](CHECKLIST.md). The host shell constrains modal overlays and owns the footer. The new form initially selects sats and shows providers after choosing fiat. No live provider, funds or production service is exercised.
 
-Keep this project local until the compatibility gaps are resolved. Review the archive, tests and screenshots before publishing. Once all gates pass, push main, verify CI and tag the exact passing commit v0.1.0. Actions must publish the tested ZIP and SHA256SUMS without rebuilding. Verify both anonymous downloads against the test artifacts. Register only after a numbered compatible core has been independently verified.
+Release is on hold until these gaps are resolved. Review the archive, tests and screenshots before release. Once all gates pass, verify main CI and tag the exact passing commit v0.1.0. Actions must publish the tested ZIP and SHA256SUMS without rebuilding. Verify both anonymous downloads against the test artifacts. Register only after a numbered compatible core has been independently verified.

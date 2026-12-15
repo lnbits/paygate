@@ -1,4 +1,4 @@
-# Paygate 0.1.0
+# Paygate 0.1.0 (unreleased draft)
 
 Rust WASM migration of [lnbits/paywall](https://github.com/lnbits/paywall/tree/e7fa9435f7fc35d1e40253f029586f6e8f461ab1). Unlock paid links and validate remembered Lightning or fiat receipts.
 
