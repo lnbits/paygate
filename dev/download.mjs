@@ -1,15 +1,23 @@
 // Pass the private receipt on standard input, never in the query string.
 import {pathToFileURL} from 'node:url'
 export async function* chunks(read, receipt, version) {
-  let total,
-    offset = 0
+  let total, etag
+  let offset = 0
   do {
-    const row = await read({...receipt, version, offset})
+    const row = await read({...receipt, version, offset, etag})
     const part = Buffer.from(row.content, 'base64')
-    total ??= row.total
+    if (!offset) {
+      total = row.total
+      etag = row.etag
+    }
     if (
       !Number.isSafeInteger(total) ||
+      total > 2 ** 32 ||
       total !== row.total ||
+      row.etag !== etag ||
+      (part.length < total &&
+        (typeof etag !== 'string' || !/^"[!#-~]{1,254}"$/.test(etag))) ||
+      part.toString('base64') !== row.content ||
       row.offset !== offset ||
       !part.length ||
       part.length !== row.bytes ||

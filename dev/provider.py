@@ -37,15 +37,20 @@ def fixture():
         @asynccontextmanager
         async def stream(self, method, url, *, headers, content):
             req = httpx.Request(method, url, headers=headers, content=content)
-            assert method == "GET" and str(req.url) == "https://files.example.org/book/v1"
+            assert method == "GET"
+            assert str(req.url) in {"https://files.example.org/book/" + v for v in ("v1", "v2", "changed")}
+            version = req.url.path.split("/")[-1]
             assert req.headers["authorization"] == "Bearer " + auth
             start, end = map(int, req.headers["range"].removeprefix("bytes=").split("-"))
             assert end == start + 65535
             requests.append(start)
-            book = bytes(range(256)) * 300
+            if start:
+                assert req.headers["if-match"] == '"book-1"'
+            tag = '"book-2"' if start and version == "changed" else '"book-1"'
+            book = bytes(range(256)) * 300 if version == "v1" else b"paid content" * 6400
             end = min(end, len(book) - 1)
             yield httpx.Response(206, content=book[start:end+1], request=req,
-                headers={"Content-Range": f"bytes {start}-{end}/{len(book)}"})
+                headers={"Content-Type": "text/plain", "ETag": tag, "Content-Range": f"bytes {start}-{end}/{len(book)}"})
 
     http.SafeHttpClient = Files
     return auth, requests

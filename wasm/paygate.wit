@@ -93,6 +93,7 @@ world paygate {
   export buy: func(input: string) -> string;
   export fixed: func(input: string) -> string;
   export check: func(input: string) -> string;
+  export file-download: func(input: string) -> string;
   export file-chunk: func(input: string) -> string;
   export record-payment: func(input: string) -> string;
 }

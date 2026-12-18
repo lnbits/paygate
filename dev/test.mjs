@@ -158,6 +158,12 @@ const order = await buy(book.id, 46)
 const read = (body, status = 200) =>
   call('/download/' + book.id, 'POST', body, null, status)
 const claim = {...order.receipt, offset: 0, version: 'v1'}
+const attachment = body => fetch(base + endpoint + '/attachment/' + book.id, {
+  method: 'POST',
+  headers: {'Content-Type': 'application/json'},
+  body: JSON.stringify(body)
+})
+assert.equal((await attachment(claim)).status, 400)
 await read(claim, 400)
 await pay(order.payment_request)
 await read({...claim, version: '../invalid'}, 400)
@@ -172,7 +178,14 @@ assert.ok(
     Buffer.from(Array.from({length: 76800}, (_, i) => i % 256))
   )
 )
+assert.equal((await attachment({...claim, proof: randomUUID()})).status, 400)
+assert.equal((await attachment({...claim, version: 'changed'})).status, 400)
+const result = await attachment({...claim, version: 'v2'})
+assert.equal(result.status, 200)
+assert.match(result.headers.get('content-disposition'), /attachment; filename="paygate.txt"/)
+assert.equal(await result.text(), 'paid content'.repeat(6400))
 await call('/paywalls/' + book.id, 'PUT', {...seed, ...file, headers: {}})
+assert.equal((await attachment(claim)).status, 400)
 await read(claim, 400)
 for (const gate of [book, usd]) await call('/paywalls/' + gate.id, 'DELETE')
 console.log(

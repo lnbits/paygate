@@ -223,6 +223,9 @@ async function guest(id) {
       loading: false,
       checking: false,
       file: false,
+      versioned: false,
+      version: '',
+      downloading: false,
       redirectUrl: null,
       fiat: false
     }),
@@ -273,6 +276,23 @@ async function guest(id) {
           this.loading = false
         }
       },
+      async download() {
+        if (!this.receipt || !this.file || this.downloading) return
+        this.downloading = true
+        try {
+          await call('/attachment/' + id, 'POST', {
+            ...this.receipt,
+            version: this.versioned ? this.version : undefined
+          })
+        } catch {
+          Quasar.Notify.create({
+            type: 'negative',
+            message: 'Download failed. Check the version and receipt or use the range client.'
+          })
+        } finally {
+          this.downloading = false
+        }
+      },
       async check() {
         if (this.checking || !this.receipt) return
         this.checking = true
@@ -286,6 +306,7 @@ async function guest(id) {
           if (current !== this.receipt || !result.paid) return
           this.stop()
           this.redirectUrl = result.url
+          this.versioned = result.versioned
           this.file = result.file
           if (result.remembers) await storage('set', JSON.stringify(current))
         } finally {

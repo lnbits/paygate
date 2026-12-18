@@ -23,6 +23,7 @@ fn run(input: String, f: fn(Value) -> Result, http: bool) -> String {
 macro_rules! routes{
     ($($name:ident),*)=>{impl Guest for Extension{
         $(fn $name(input:String)->String{ run(input,api::$name,true) })*
+        fn file_download(input:String)->String{ run(input,api::file_download,false) }
         fn record_payment(input:String)->String{run(input,api::record_payment,false)}
 
     }};
