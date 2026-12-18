@@ -30,6 +30,7 @@ The browser stores only opted-in receipt proofs through the parent bridge, scope
 | `wallet.create_invoice_public`, `wallet.create_fiat_invoice_public` | Invoice from a persisted order's wallet and saved provider |
 | `wallet.invoice_status` | Verify direction, amount, settlement and the order's payment context |
 | `ui.storage.local` | Remember receipts when configured |
+| `ext.download` | Let LNbits validate and save protected browser attachments |
 | `http.request` | Fetch protected content from explicitly approved origins |
 
 ## HTTP API
@@ -46,7 +47,7 @@ Approve `ext.download` and the exact HTTPS file origin. After payment, select **
 
 Browser support covers UTF-8 text, CSV, JSON, PNG, JPEG and WebP up to 512 KiB, subject to host validation and configured response limits. Serve the correct Content-Type. Multi-part responses require full 64 KiB ranges (except the last) and a stable strong ETag. Existing PDFs, archives and larger files require the range client.
 
-An extension-only client can still retrieve a paid file. Approve only the exact HTTPS file origin. Use a fixed URL or a {version} path placeholder. Keep credentials in protected header settings. Check the origin's byte-range support before offering a file. The client requests 64 KiB ranges with the receipt in each POST body, verifies lengths and writes binary bytes to stdout. Only small files may omit range support. Use immutable, versioned objects with stable content, up to 4 GiB. Never put the receipt in a URL or command argument.
+An extension-only client can still retrieve a paid file. Approve only the exact HTTPS file origin. Use a fixed URL or a {version} path placeholder. Keep credentials in protected header settings. Check the origin's byte-range support before offering a file. The client requests 64 KiB ranges with the receipt in each POST body, verifies lengths and writes binary bytes to stdout. Only files up to 64 KiB may omit range support for this client. Use the updated client for multi-part files. It requires a single strong ETag and sends it back on every continuation for the server to check with `If-Match`. Discard partial output if the transfer fails. Use immutable, versioned objects with stable content, up to 4 GiB. Never put the receipt in a URL or command argument.
 
 ```sh
 node dev/download.mjs https://example.org/api/v1/ext/paygate/download/GATE_ID v1 < private-receipt.json > book.zip

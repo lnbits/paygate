@@ -44,7 +44,7 @@ def fixture():
             start, end = map(int, req.headers["range"].removeprefix("bytes=").split("-"))
             assert end == start + 65535
             requests.append(start)
-            if start and version != "v1":
+            if start:
                 assert req.headers["if-match"] == '"book-1"'
             tag = '"book-2"' if start and version == "changed" else '"book-1"'
             book = bytes(range(256)) * 300 if version == "v1" else b"paid content" * 6400

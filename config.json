@@ -5,7 +5,7 @@
   "tile": "/ext-assets/paygate/assets/icon.png",
   "version": "0.1.0",
   "min_lnbits_version": "1.8.0-rc1",
-  "warning": "Requires LNbits dev e3a66e8035a8708cae1614312dadfe57cd26d21e. Released 1.7.1 lacks atomic extension storage.",
+  "warning": "Requires LNbits dev 8cb59c1d92a57280687e5729b7a15babe443eef2 with native attachment support.",
   "extension_type": "wasm",
   "contributors": [
     {
