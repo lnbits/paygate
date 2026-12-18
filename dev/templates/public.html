@@ -6,8 +6,8 @@
         <p v-show="paywallDescription" v-text="paywallDescription"></p>
         <div v-if="!redirectUrl && !file" class="q-mt-lg">
           <q-banner v-if="gate.kind === 'file'" dense
-            >Use the paygate range client to save this file. Browser saving is
-            unavailable.</q-banner
+            >Browser downloads support text, CSV, JSON, PNG, JPEG and WebP up
+            to 512 KiB. Other files require the Paygate range client.</q-banner
           >
           <q-form @submit.prevent="createInvoice()">
             <q-input
@@ -63,10 +63,12 @@
           </div>
         </div>
         <div v-else-if="file">
-          <p>
-            Access granted. Use the private receipt with the download client.
-          </p>
-          <q-btn color="primary" @click="copyText(JSON.stringify(receipt))"
+          <p>Access granted. Keep your receipt private.</p>
+          <q-input v-if="versioned" label="File version" v-model.trim="version" maxlength="64" />
+          <q-btn color="primary" class="q-mt-sm q-mr-sm" label="Download file"
+            :loading="downloading" :disable="versioned && !version" @click="download" />
+          <p class="q-mt-md">For the range client, copy the receipt below.</p>
+          <q-btn outline @click="copyText(JSON.stringify(receipt))"
             >Copy private receipt</q-btn
           >
         </div>

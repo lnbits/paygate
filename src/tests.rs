@@ -147,3 +147,27 @@ fn ranged_content() {
     assert_eq!(files::decoded_size("YWI="), Ok(2));
     assert!(files::decoded_size("Y").is_err());
 }
+
+#[test]
+fn attachments_use_fixed_safe_names_and_exact_bytes() {
+    let text =
+        files::attachment("text/plain; charset=utf-8", "paid ⚡".as_bytes().to_vec()).unwrap();
+    assert_eq!(
+        text,
+        json!({"status":200,"download":{"filename":"paygate.txt","content_type":"text/plain","encoding":"utf-8"},"body":"paid ⚡"})
+    );
+    let image = files::attachment("image/png", vec![0, 255, 1]).unwrap();
+    assert_eq!(image["body"], "AP8B");
+    assert_eq!(image["download"]["encoding"], "base64");
+}
+
+#[test]
+fn attachment_bounds_and_unsupported_types() {
+    assert!(files::attachment("application/octet-stream", vec![1]).is_err());
+    assert!(files::attachment("application/pdf", vec![1]).is_err());
+    assert!(files::attachment("text/html", vec![1]).is_err());
+    assert!(files::attachment("text/plain", vec![0xff]).is_err());
+    assert!(files::attachment("text/plain", vec![]).is_err());
+    assert!(files::attachment("text/plain", vec![65; 524288]).is_ok());
+    assert!(files::attachment("text/plain", vec![65; 524289]).is_err());
+}

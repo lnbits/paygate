@@ -81,6 +81,13 @@ pub fn check(v: Value) -> Result {
     }
     Ok(json!({"paid":true,"url":g.url,"remembers":g.remember}))
 }
+pub fn file_download(v: Value) -> Result {
+    let g = gate(&v)?;
+    if !authorized(&v, &g)? {
+        return Err("Payment required.");
+    }
+    files::download(&g, &v)
+}
 pub fn file_chunk(v: Value) -> Result {
     let g = gate(&v)?;
     if !authorized(&v, &g)? {

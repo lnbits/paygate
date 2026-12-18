@@ -2,11 +2,11 @@
 
 A Rust WASM migration of **[LNbits Paywall](https://github.com/lnbits/paywall/tree/e7fa9435f7fc35d1e40253f029586f6e8f461ab1)**. The Vue screens and icon are adapted from the MIT-licensed original.
 
-**Unreleased development build.** Use LNbits [dev e3a66e8035a8708cae1614312dadfe57cd26d21e](https://github.com/lnbits/lnbits/tree/e3a66e8035a8708cae1614312dadfe57cd26d21e). The 1.7.1 release cannot link the compiled guest. It lacks storage transactions, incoming invoice status and public fiat checkout. The manifest's numeric version is insufficient to identify a compatible host. There is no published release or registry entry.
+**Unreleased development build.** Use LNbits [dev 8cb59c1d92a57280687e5729b7a15babe443eef2](https://github.com/lnbits/lnbits/tree/8cb59c1d92a57280687e5729b7a15babe443eef2). The 1.7.1 release cannot link the compiled guest. It lacks storage transactions, incoming invoice status and public fiat checkout. The manifest's numeric version is insufficient to identify a compatible host. There is no published release or registry entry.
 
 ## Missing features
 
-- **Protected file downloads in the browser.** The host cannot stream an attachment to the buyer. For a paid file, the [download client](dev/download.mjs) sends a receipt with each POST and assembles the file from 64 KiB chunks. See [Protected files](#protected-files) for setup and limits. URL paywalls still open in a new tab after the buyer confirms.
+- **Large or unsupported files.** Use the [range client](dev/download.mjs) when the native download limits below do not fit your content.
 - **Legacy download clients.** The host blocks `HEAD` requests and the `paid_sats` response header. A payment hash alone cannot unlock content. Clients must retain the private receipt and submit it in the request body.
 
 ![New paywall on a desktop](docs/paywall.png)
@@ -42,7 +42,9 @@ Use the prefix `/api/v1/ext/paygate`. Authenticated requests use an account sess
 
 ## Protected files
 
-**BLOCKED for direct browser downloads and legacy clients.** On the pinned host, [routes/api.py](https://github.com/lnbits/lnbits/blob/e3a66e8035a8708cae1614312dadfe57cd26d21e/lnbits/core/wasm_ext/routes/api.py) does not admit HEAD. [wasm_http_response](https://github.com/lnbits/lnbits/blob/e3a66e8035a8708cae1614312dadfe57cd26d21e/lnbits/core/wasm_ext/routes/response.py) rejects octet streams, Content-Disposition and the old paid_sats header. These limits apply to authenticated and public requests. The WIT HTTP client buffers bounded responses. Events, scheduled jobs and sockets cannot return an attachment to the initiating browser. The iframe has no download sandbox grant. Its parent supports CSV and print labels, and rejects ui.download_file. Reproduce with `dev/probes.py` and the browser suite. A host-owned, authenticated attachment response with bounded byte ranges, safe filenames and HEAD support would preserve the original workflow.
+Approve `ext.download` and the exact HTTPS file origin. After payment, select **Download file** and confirm the filename in LNbits. For a versioned resource, enter the version first. The public page sends the private receipt and optional version in a POST body to `/attachment/{gate_id}`. The guest verifies the gate, its current revision and settlement each time. The filename comes from a fixed list and never contains the source URL or receipt.
+
+Browser support covers UTF-8 text, CSV, JSON, PNG, JPEG and WebP up to 512 KiB, subject to host validation and configured response limits. Serve the correct Content-Type. Multi-part responses require full 64 KiB ranges (except the last) and a stable strong ETag. Existing PDFs, archives and larger files require the range client.
 
 An extension-only client can still retrieve a paid file. Approve only the exact HTTPS file origin. Use a fixed URL or a {version} path placeholder. Keep credentials in protected header settings. Check the origin's byte-range support before offering a file. The client requests 64 KiB ranges with the receipt in each POST body, verifies lengths and writes binary bytes to stdout. Only small files may omit range support. Use immutable, versioned objects with stable content, up to 4 GiB. Never put the receipt in a URL or command argument.
 

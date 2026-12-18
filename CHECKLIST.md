@@ -13,4 +13,4 @@
 * src/tests.rs covers amount boundaries, wallet and provider validation, privacy, invalid events, repeated settlement, SSRF input checks and range validation.
 * dev/host.py and dev/test.mjs test the ZIP, manager approval, activation, schema, two accounts, duplicate checks, USD conversion, hosted settlement, caller-supplied amount, write-only headers, two exact file chunks, stale receipts and browser recovery.
 * dist contains 12 pairs covering the list, creation form and public payment page. The receipt proof, QR and paid URL are excluded from retained screenshots.
-* dev/probes.py and the denied bridge action document the file compatibility gap. Direct browser attachment, the old HEAD contract and full binary streaming remain blocked.
+* The file tests verify native paid downloads, byte ranges, rejected proofs, changed ETags and revoked receipts. Arbitrary binary downloads still require the range client.

@@ -4,7 +4,7 @@
   "short_description": "Unlock paid links and validate remembered Lightning or fiat receipts.",
   "tile": "/ext-assets/paygate/assets/icon.png",
   "version": "0.1.0",
-  "min_lnbits_version": "1.7.1",
+  "min_lnbits_version": "1.8.0-rc1",
   "warning": "Requires LNbits dev e3a66e8035a8708cae1614312dadfe57cd26d21e. Released 1.7.1 lacks atomic extension storage.",
   "extension_type": "wasm",
   "contributors": [
@@ -67,6 +67,11 @@
       },
       {
         "name": "file-chunk",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "file-download",
         "visibility": "public",
         "sync": true
       },
@@ -213,6 +218,20 @@
         "table": "gates",
         "idParam": "gate_id"
       }
+    },
+    {
+      "method": "POST",
+      "path": "/attachment/{gate_id}",
+      "export": "file-download",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "gate_id": "gate_id"
+      },
+      "ownerContext": {
+        "table": "gates",
+        "idParam": "gate_id"
+      }
     }
   ],
   "permissions": [
@@ -269,6 +288,10 @@
       "id": "http.request",
       "description": "Read paid files only from origins approved by the administrator.",
       "policies": []
+    },
+    {
+      "id": "ext.download",
+      "description": "Save a supported file after verifying a paid receipt and confirming the download in LNbits."
     }
   ],
   "events": {

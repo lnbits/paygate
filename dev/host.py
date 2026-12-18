@@ -116,7 +116,7 @@ async def run_tests(base):
         )
         if await process.wait():
             raise RuntimeError("Integration or Playwright test failed")
-        assert ranges == [0, 65536]
+        assert ranges == [0, 65536] * 3
 
 
 async def test_server(data):

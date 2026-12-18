@@ -354,7 +354,7 @@ return function render(_ctx, _cache) {
                               class: "q-my-sm"
                             }, {
                               default: _withCtx(() => [...(_cache[6] || (_cache[6] = [
-                                _createTextVNode("File checkout requires a compatible range client. Browser file saving is unavailable.", -1 /* CACHED */)
+                                _createTextVNode("Browser downloads support text, CSV, JSON, PNG, JPEG and WebP up to 512 KiB from a compatible server. Other files require a range client.", -1 /* CACHED */)
                               ]))]),
                               _: 1 /* STABLE */
                             }),
@@ -584,7 +584,7 @@ return function render(_ctx, _cache) {
                           dense: ""
                         }, {
                           default: _withCtx(() => [...(_cache[0] || (_cache[0] = [
-                            _createTextVNode("Use the paygate range client to save this file. Browser saving is unavailable.", -1 /* CACHED */)
+                            _createTextVNode("Browser downloads support text, CSV, JSON, PNG, JPEG and WebP up to 512 KiB. Other files require the Paygate range client.", -1 /* CACHED */)
                           ]))]),
                           _: 1 /* STABLE */
                         }))
@@ -682,9 +682,28 @@ return function render(_ctx, _cache) {
                   ]))
                 : (_ctx.file)
                   ? (_openBlock(), _createElementBlock("div", _hoisted_10, [
-                      _cache[5] || (_cache[5] = _createElementVNode("p", null, " Access granted. Use the private receipt with the download client. ", -1 /* CACHED */)),
+                      _cache[5] || (_cache[5] = _createElementVNode("p", null, "Access granted. Keep your receipt private.", -1 /* CACHED */)),
+                      (_ctx.versioned)
+                        ? (_openBlock(), _createBlock(_component_q_input, {
+                            key: 0,
+                            label: "File version",
+                            modelValue: _ctx.version,
+                            "onUpdate:modelValue": $event => ((_ctx.version) = $event),
+                            modelModifiers: { trim: true },
+                            maxlength: "64"
+                          }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue"]))
+                        : _createCommentVNode("v-if", true),
                       _createVNode(_component_q_btn, {
                         color: "primary",
+                        class: "q-mt-sm q-mr-sm",
+                        label: "Download file",
+                        loading: _ctx.downloading,
+                        disable: _ctx.versioned && !_ctx.version,
+                        onClick: _ctx.download
+                      }, null, 8 /* PROPS */, ["loading", "disable", "onClick"]),
+                      _cache[6] || (_cache[6] = _createElementVNode("p", { class: "q-mt-md" }, "For the range client, copy the receipt below.", -1 /* CACHED */)),
+                      _createVNode(_component_q_btn, {
+                        outline: "",
                         onClick: $event => (_ctx.copyText(JSON.stringify(_ctx.receipt)))
                       }, {
                         default: _withCtx(() => [...(_cache[4] || (_cache[4] = [
@@ -696,8 +715,8 @@ return function render(_ctx, _cache) {
                   : (_openBlock(), _createElementBlock("div", _hoisted_11, [
                       _createVNode(_component_q_separator, { class: "q-my-lg" }),
                       _createElementVNode("p", null, [
-                        _cache[6] || (_cache[6] = _createTextVNode(" You can access the URL behind this paywall:", -1 /* CACHED */)),
-                        _cache[7] || (_cache[7] = _createElementVNode("br", null, null, -1 /* CACHED */)),
+                        _cache[7] || (_cache[7] = _createTextVNode(" You can access the URL behind this paywall:", -1 /* CACHED */)),
+                        _cache[8] || (_cache[8] = _createElementVNode("br", null, null, -1 /* CACHED */)),
                         _createElementVNode("strong", {
                           class: "break",
                           textContent: _toDisplayString(_ctx.redirectUrl)
@@ -709,7 +728,7 @@ return function render(_ctx, _cache) {
                           color: "grey",
                           onClick: $event => (_ctx.open(_ctx.redirectUrl))
                         }, {
-                          default: _withCtx(() => [...(_cache[8] || (_cache[8] = [
+                          default: _withCtx(() => [...(_cache[9] || (_cache[9] = [
                             _createTextVNode("Open URL", -1 /* CACHED */)
                           ]))]),
                           _: 1 /* STABLE */
@@ -951,6 +970,9 @@ async function guest(id) {
       loading: false,
       checking: false,
       file: false,
+      versioned: false,
+      version: '',
+      downloading: false,
       redirectUrl: null,
       fiat: false
     }),
@@ -1001,6 +1023,23 @@ async function guest(id) {
           this.loading = false
         }
       },
+      async download() {
+        if (!this.receipt || !this.file || this.downloading) return
+        this.downloading = true
+        try {
+          await call('/attachment/' + id, 'POST', {
+            ...this.receipt,
+            version: this.versioned ? this.version : undefined
+          })
+        } catch {
+          Quasar.Notify.create({
+            type: 'negative',
+            message: 'Download failed. Check the version and receipt or use the range client.'
+          })
+        } finally {
+          this.downloading = false
+        }
+      },
       async check() {
         if (this.checking || !this.receipt) return
         this.checking = true
@@ -1014,6 +1053,7 @@ async function guest(id) {
           if (current !== this.receipt || !result.paid) return
           this.stop()
           this.redirectUrl = result.url
+          this.versioned = result.versioned
           this.file = result.file
           if (result.remembers) await storage('set', JSON.stringify(current))
         } finally {
